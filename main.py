@@ -7,21 +7,6 @@ arithmetics = document.querySelector("#arithmetics")
 operation = document.querySelector("#operation")
 multidisplay = document.querySelector(".multidisplay")
 
-display2 = None
-display3 = None
-display4 = None 
-display5 = None
-display6 = None 
-display7 = None
-display8 = None 
-display9 = None
-display10 = None
-display11 = None
-display12 = None
-display13 = None
-display14 = None
-display15 = None
-
 active_display = display
 
 
@@ -31,6 +16,28 @@ def set_active_display(event):
 
 
 display.addEventListener("focus", create_proxy(set_active_display))
+
+
+# common functon of 2d and 3d 
+def create_inputs(selected_mode, placeholders):
+    global mode, active_display
+    mode = selected_mode
+    display.value = ""
+
+    inputs_html = "".join(
+        f'<input type="text" placeholder="{p}" readonly>' for p in placeholders
+    )
+    multidisplay.innerHTML = f'<div class="dualdisplay">{inputs_html}</div>'
+
+    inputs = document.querySelectorAll(".dualdisplay input")
+    if inputs.length > 0:
+        active_display = inputs[0]
+        active_display.focus()
+
+    proxy_fn = create_proxy(set_active_display)
+    for inp in inputs:
+        inp.addEventListener("click", proxy_fn)
+        inp.addEventListener("focus", proxy_fn)
 
 
 @when("click", "#addition,#multiplication,#subtraction,#division,#modulus")
@@ -56,8 +63,7 @@ def select_category(selected):
                 button.classList.add("selected")
             else:
                 button.classList.remove("selected")
-    
-    
+
     active_display = display
     mode = None
 
@@ -65,12 +71,10 @@ def select_category(selected):
 select_category("arithmetics")
 
 
-
 @when("click", "#num0,#num1,#num2,#num3,#num4,#num5,#num6,#num7,#num8,#num9,#num00,#point")
 def number_input(event):
     number = event.target.innerText
-    
-    
+
     start = active_display.selectionStart if active_display.selectionStart is not None else len(active_display.value)
     end = active_display.selectionEnd if active_display.selectionEnd is not None else len(active_display.value)
 
@@ -90,14 +94,8 @@ def delete(event):
 @when("click", "#allclear")
 def allclear(event):
     display.value = ""
-    if display2:
-        display2.value = ""
-    if display3:
-        display3.value = ""
-    if display4:
-        display4.value = ""
-    if display5:
-        display5.value = ""
+    for inp in document.querySelectorAll(".dualdisplay input"):
+        inp.value = ""
 
 
 @when("click", "#bracket")
@@ -124,6 +122,7 @@ def arithematics(event):
      <button id="modulus">%</button>
     </div>
     """
+
     @when("click", ".oprow button")
     def operation_new(event):
         operation_input(event)
@@ -142,6 +141,7 @@ def logical(event):
      <button id="xnor"> xnor </button>
     </div>
     """
+
     @when("click", ".oprow2 button")
     def operation_click(event):
         display.value += " " + event.target.innerText + " "
@@ -201,6 +201,7 @@ def binary(event):
      <button id="bin-sub">bin(-)</button>
     </div>
     """
+
     @when("click", ".oprow3 button")
     def binay_new(event):
         display.value += " " + event.target.innerText + " "
@@ -294,105 +295,20 @@ def mensuration(event):
             """
 
             @when("click", "#a_rectangle")
-            def make_multidisplay(event):
-                global mode, display2, display3, active_display
-                mode = "a_rectangle"
-                display.value = "" 
+            def a_rectangle(event):
+                create_inputs("a_rectangle", ["length..", "breadth.."])
 
-                multidisplay.innerHTML = """
-                <div class="dualdisplay">
-                 <input type="text" placeholder="length.." id="display2" readonly>
-                 <input type="text" placeholder="breadth.." id="display3" readonly>
-                </div>
-                """
-                display2 = document.querySelector("#display2")
-                display3 = document.querySelector("#display3")
-
-                
-                active_display = display2
-                display2.focus()
-
-                
-                proxy_fn = create_proxy(set_active_display)
-                display2.addEventListener("click", proxy_fn)
-                display3.addEventListener("click", proxy_fn)
-                display2.addEventListener("focus", proxy_fn)
-                display3.addEventListener("focus", proxy_fn)
-
-              
             @when("click", "#a_triangle")
-            def make_multidisplay(event):
-                global mode, display4, display5, active_display
-                mode = "a_triangle"
-                display.value = "" 
-
-                multidisplay.innerHTML = """
-                <div class="dualdisplay">
-                 <input type="text" placeholder="base.." id="display4" readonly>
-                 <input type="text" placeholder="height.." id="display5" readonly>
-                </div>
-                """
-                display4 = document.querySelector("#display4")
-                display5 = document.querySelector("#display5")
-
-                
-                active_display = display4
-                display4.focus()
-
-                
-                proxy_fn = create_proxy(set_active_display)
-                display4.addEventListener("click", proxy_fn)
-                display5.addEventListener("click", proxy_fn)
-                display4.addEventListener("focus", proxy_fn)
-                display5.addEventListener("focus", proxy_fn)
+            def a_triangle(event):
+                create_inputs("a_triangle", ["base..", "height.."])
 
             @when("click", "#a_square")
-            def make_multidisplay(event):
-                global mode, display6, active_display
-                mode = "a_square"
-                display.value = "" 
-
-                multidisplay.innerHTML = """
-                <div class="dualdisplay">
-                 <input type="text" placeholder="Enter side of Square.." id="display6" readonly>
-                </div>
-                """
-                display6 = document.querySelector("#display6")
-                
-
-                
-                active_display = display6
-                display6.focus()
-
-                
-                proxy_fn = create_proxy(set_active_display)
-                display6.addEventListener("click", proxy_fn)
-                display6.addEventListener("focus", proxy_fn)
+            def a_square(event):
+                create_inputs("a_square", ["Enter side of Square.."])
 
             @when("click", "#a_circle")
-            def make_multidisplay(event):
-                global mode, display7, active_display
-                mode = "a_circle"
-                display.value = "" 
-
-                multidisplay.innerHTML = """
-                <div class="dualdisplay">
-                 <input type="text" placeholder="Enter radius of circle.." id="display7" readonly>
-                </div>
-                """
-                display7 = document.querySelector("#display7")
-                
-
-                
-                active_display = display7
-                display7.focus()
-
-                
-                proxy_fn = create_proxy(set_active_display)
-                display7.addEventListener("click", proxy_fn)
-                display7.addEventListener("focus", proxy_fn)
-
-
+            def a_circle(event):
+                create_inputs("a_circle", ["Enter radius of circle.."])
 
         @when("click", "#perimeter")
         def select_perimerter(event):
@@ -407,113 +323,22 @@ def mensuration(event):
              <button id="p_triangle">Triangle</button>
             </div>
             """
-          
+
             @when("click", "#p_rectangle")
-            def make_multidisplay(event):
-                global mode,display8,display9, active_display
-                mode = "p_rectangle"
-                display.value = "" 
+            def p_rectangle(event):
+                create_inputs("p_rectangle", ["length...", "breadth..."])
 
-                multidisplay.innerHTML = """
-                <div class="dualdisplay">
-                 <input type="text" placeholder="length..." id="display8" readonly>
-                 <input type="text" placeholder="breadth..." id="display9" readonly>
-                </div>
-                """
-                display8 = document.querySelector("#display8")
-                display9 = document.querySelector("#display9")
-
-                
-                active_display = display8
-                display8.focus()
-
-                
-                proxy_fn = create_proxy(set_active_display)
-                display8.addEventListener("click", proxy_fn)
-                display9.addEventListener("click", proxy_fn)
-                display8.addEventListener("focus", proxy_fn)
-                display9.addEventListener("focus", proxy_fn)
-              
             @when("click", "#p_square")
-            def make_multidisplay(event):
-                global mode, display10, active_display
-                mode = "p_square"
-                display.value = "" 
+            def p_square(event):
+                create_inputs("p_square", ["Enter side of Square.."])
 
-                multidisplay.innerHTML = """
-                <div class="dualdisplay">
-                 <input type="text" placeholder="Enter side of Square.." id="display10" readonly>
-                </div>
-                """
-                display10 = document.querySelector("#display10")
-                
-
-                
-                active_display = display10
-                display10.focus()
-
-                
-                proxy_fn = create_proxy(set_active_display)
-                display10.addEventListener("click", proxy_fn)
-                display10.addEventListener("focus", proxy_fn)
-
-              
             @when("click", "#p_parallelogram")
-            def make_multidisplay(event):
-                global mode,display8,display9, active_display
-                mode = "p_rectangle"
-                display.value = "" 
-
-                multidisplay.innerHTML = """
-                <div class="dualdisplay">
-                 <input type="text" placeholder="length..." id="display8" readonly>
-                 <input type="text" placeholder="breadth..." id="display9" readonly>
-                </div>
-                """
-                display8 = document.querySelector("#display8")
-                display9 = document.querySelector("#display9")
-
-                
-                active_display = display8
-                display8.focus()
-
-                
-                proxy_fn = create_proxy(set_active_display)
-                display8.addEventListener("click", proxy_fn)
-                display9.addEventListener("click", proxy_fn)
-                display8.addEventListener("focus", proxy_fn)
-                display9.addEventListener("focus", proxy_fn)
+            def p_parallelogram(event):
+                create_inputs("p_rectangle", ["length...", "breadth..."])
 
             @when("click", "#p_triangle")
-            def make_multidisplay(event):
-                global mode, display12, display13, display14 ,active_display
-                mode = "p_triangle"
-                display.value = "" 
-
-                multidisplay.innerHTML = """
-                <div class="dualdisplay">
-                 <input type="text" placeholder="side(a).." id="display12" readonly>
-                 <input type="text" placeholder="side(b).." id="display13" readonly>
-                 <input type="text" placeholder="side(c).." id="display14" readonly>
-                </div>
-                """
-                display12 = document.querySelector("#display12")
-                display13 = document.querySelector("#display13")
-                display14 = document.querySelector("#display14")
-
-                
-                active_display = display12
-                display12.focus()
-
-                
-                proxy_fn = create_proxy(set_active_display)
-                display12.addEventListener("click", proxy_fn)
-                display13.addEventListener("click", proxy_fn)
-                display14.addEventListener("click", proxy_fn)
-                display12.addEventListener("focus", proxy_fn)
-                display13.addEventListener("focus", proxy_fn)
-                display14.addEventListener("focus", proxy_fn)
-
+            def p_triangle(event):
+                create_inputs("p_triangle", ["side(a)..", "side(b)..", "side(c).."])
 
         @when("click", "#circumference")
         def select_circumference(event):
@@ -523,712 +348,361 @@ def mensuration(event):
               <button id="c_circle">circle</button>
             </div>
             """
+
             @when("click", "#c_circle")
-            def make_multidisplay(event):
-                global mode, display15, active_display
-                mode = "c_circle"
-                display.value = "" 
-
-                multidisplay.innerHTML = """
-                <div class="dualdisplay">
-                 <input type="text" placeholder="Enter radius of circle.." id="display15" readonly>
-                </div>
-                """
-                display15 = document.querySelector("#display15")
-                
-
-                
-                active_display = display15
-                display15.focus()
-
-                
-                proxy_fn = create_proxy(set_active_display)
-                display15.addEventListener("click", proxy_fn)
-                display15.addEventListener("focus", proxy_fn)
+            def c_circle(event):
+                create_inputs("c_circle", ["Enter radius of circle.."])
 
     @when("click", "#ddd")
     def select_3d(event):
-      opr_mensuration.innerHTML = """
-      <div class="oprow6">
-       <button id="cube">cube□</button>
-       <button id="cuboid">cuboid▱</button>
-       <button id="cylinder">cylinder○</button>
-      </div>
-      <div class="oprow6">
-       <button id="cone">cone▲</button>
-       <button id="sphere">sphere●</button>
-       <button id="hemisphere">hemisphere◒</button>
-      </div>
-      <div id="ddd_mensuration"></div>
-      """
-      ddd_mensuration=document.querySelector("#ddd_mensuration")
-      @when("click","#cube")
-      def select_cube(event):
-        ddd_mensuration.innerHTML="""
-        <p id="p1">Find↴____</p>
-        <div class="oprow7">
-         <button id="cube_volume">Volume of cube</button>
-         <button id="cube_TSA">TS Area of cube</button>
+        opr_mensuration.innerHTML = """
+        <div class="oprow6">
+         <button id="cube">cube□</button>
+         <button id="cuboid">cuboid▱</button>
+         <button id="cylinder">cylinder○</button>
         </div>
+        <div class="oprow6">
+         <button id="cone">cone▲</button>
+         <button id="sphere">sphere●</button>
+         <button id="hemisphere">hemisphere◒</button>
+        </div>
+        <div id="ddd_mensuration"></div>
         """
+        ddd_mensuration = document.querySelector("#ddd_mensuration")
 
-        @when("click", "#cube_volume")
-        def make_multidisplay(event):
-            global mode, display10, active_display
-            mode = "v_cube"
-            display.value = "" 
-
-            multidisplay.innerHTML = """
-            <div class="dualdisplay">
-             <input type="text" placeholder="Enter side of cube.." id="display10" readonly>
+        @when("click", "#cube")
+        def select_cube(event):
+            ddd_mensuration.innerHTML = """
+            <p id="p1">Find↴____</p>
+            <div class="oprow7">
+             <button id="cube_volume">Volume of cube</button>
+             <button id="cube_TSA">TS Area of cube</button>
             </div>
             """
-            display10 = document.querySelector("#display10")
-            
 
-            
-            active_display = display10
-            display10.focus()
+            @when("click", "#cube_volume")
+            def cube_volume(event):
+                create_inputs("v_cube", ["Enter side of cube.."])
 
-            
-            proxy_fn = create_proxy(set_active_display)
-            display10.addEventListener("click", proxy_fn)
-            display10.addEventListener("focus", proxy_fn)
+            @when("click", "#cube_TSA")
+            def cube_TSA(event):
+                create_inputs("cube_TSA", ["Enter side of cube.."])
 
-
-        @when("click", "#cube_TSA")
-        def make_multidisplay(event):
-            global mode, display10, active_display
-            mode = "cube_TSA"
-            display.value = "" 
-      
-            multidisplay.innerHTML = """
-            <div class="dualdisplay">
-             <input type="text" placeholder="Enter side of cube.." id="display10" readonly>
+        @when("click", "#cuboid")
+        def select_cuboid(event):
+            ddd_mensuration.innerHTML = """
+            <p id="p1">Find↴____</p>
+            <div class="oprow7">
+             <button id="cuboid_volume">Volume of cuboid</button>
+             <button id="cuboid_TSA">TS Area of cuboid</button>
             </div>
             """
-            display10 = document.querySelector("#display10")
-            
-      
-            
-            active_display = display10
-            display10.focus()
-      
-            
-            proxy_fn = create_proxy(set_active_display)
-            display10.addEventListener("click", proxy_fn)
-            display10.addEventListener("focus", proxy_fn)
 
+            @when("click", "#cuboid_volume")
+            def cuboid_volume(event):
+                create_inputs("cuboid_volume", ["length..", "breadth..", "height.."])
 
+            @when("click", "#cuboid_TSA")
+            def cuboid_TSA(event):
+                create_inputs("cuboid_TSA", ["enter(l*b)..", "enter(b*h)..", "enter(h*l).."])
 
-        
-      @when("click","#cuboid")
-      def select_cube(event):
-        ddd_mensuration.innerHTML="""
-        <p id="p1">Find↴____</p>
-        <div class="oprow7">
-         <button id="cuboid_volume">Volume of cuboid</button>
-         <button id="cuboid_TSA">TS Area of cuboid</button>
-        </div>
-        """
-
-        @when("click", "#cuboid_volume")
-        def make_multidisplay(event):
-            global mode, display12, display13, display14 ,active_display
-            mode = "cuboid_volume"
-            display.value = "" 
-
-            multidisplay.innerHTML = """
-            <div class="dualdisplay">
-             <input type="text" placeholder="length.." id="display12" readonly>
-             <input type="text" placeholder="breadth.." id="display13" readonly>
-             <input type="text" placeholder="height.." id="display14" readonly>
+        @when("click", "#cylinder")
+        def select_cylinder(event):
+            ddd_mensuration.innerHTML = """
+            <p id="p1">Find↴____</p>
+            <div class="oprow7">
+             <button id="cylinder_volume">Volume of cylinder</button>
+             <button id="cylinder_TSA">TS Area of cylinder</button>
+            </div>
+            <div class="oprow7">
+             <button id="cylinder_CSA">CS Area of cylinder</button>
             </div>
             """
-            display12 = document.querySelector("#display12")
-            display13 = document.querySelector("#display13")
-            display14 = document.querySelector("#display14")
 
-            
-            active_display = display12
-            display12.focus()
+            @when("click", "#cylinder_volume")
+            def cylinder_volume(event):
+                create_inputs("cylinder_volume", ["radius...", "height..."])
 
-            
-            proxy_fn = create_proxy(set_active_display)
-            display12.addEventListener("click", proxy_fn)
-            display13.addEventListener("click", proxy_fn)
-            display14.addEventListener("click", proxy_fn)
-            display12.addEventListener("focus", proxy_fn)
-            display13.addEventListener("focus", proxy_fn)
-            display14.addEventListener("focus", proxy_fn)
+            @when("click", "#cylinder_TSA")
+            def cylinder_TSA(event):
+                create_inputs("cylinder_TSA", ["radius...", "height..."])
 
-        @when("click", "#cuboid_TSA")
-        def make_multidisplay(event):
-            global mode, display12, display13, display14 ,active_display
-            mode = "cuboid_TSA"
-            display.value = "" 
+            @when("click", "#cylinder_CSA")
+            def cylinder_CSA(event):
+                create_inputs("cylinder_CSA", ["radius...", "height..."])
 
-            multidisplay.innerHTML = """
-            <div class="dualdisplay">
-             <input type="text" placeholder="enter(l*b).." id="display12" readonly>
-             <input type="text" placeholder="enter(b*h).." id="display13" readonly>
-             <input type="text" placeholder="enter(h*l).." id="display14" readonly>
+        @when("click", "#sphere")
+        def select_sphere(event):
+            ddd_mensuration.innerHTML = """
+            <p id="p1">Find↴____</p>
+            <div class="oprow7">
+             <button id="sphere_volume">Volume of sphere</button>
+             <button id="sphere_SA">surface Area of sphere</button>
             </div>
             """
-            display12 = document.querySelector("#display12")
-            display13 = document.querySelector("#display13")
-            display14 = document.querySelector("#display14")
 
-            
-            active_display = display12
-            display12.focus()
+            @when("click", "#sphere_volume")
+            def sphere_volume(event):
+                create_inputs("sphere_volume", ["Enter radius of sphere.."])
 
-            
-            proxy_fn = create_proxy(set_active_display)
-            display12.addEventListener("click", proxy_fn)
-            display13.addEventListener("click", proxy_fn)
-            display14.addEventListener("click", proxy_fn)
-            display12.addEventListener("focus", proxy_fn)
-            display13.addEventListener("focus", proxy_fn)
-            display14.addEventListener("focus", proxy_fn)
+            @when("click", "#sphere_SA")
+            def sphere_SA(event):
+                create_inputs("sphere_SA", ["Enter radius of sphere.."])
 
-      
-      @when("click","#cylinder")
-      def select_cube(event):
-        ddd_mensuration.innerHTML="""
-        <p id="p1">Find↴____</p>
-        <div class="oprow7">
-         <button id="cylinder_volume">Volume of cylinder</button>
-         <button id="cylinder_TSA">TS Area of cylinder</button>
-        </div>
-        <div class="oprow7">
-         <button id="cylinder_CSA">CS Area of cylinder</button>
-        </div>
-        """
-        
-
-        @when("click", "#cylinder_volume")
-        def make_multidisplay(event):
-            global mode,display8,display9, active_display
-            mode = "cylinder_volume"
-            display.value = "" 
-
-            multidisplay.innerHTML = """
-            <div class="dualdisplay">
-             <input type="text" placeholder="radius..." id="display8" readonly>
-             <input type="text" placeholder="height..." id="display9" readonly>
+        @when("click", "#cone")
+        def select_cone(event):
+            ddd_mensuration.innerHTML = """
+            <p id="p1">Find↴____</p>
+            <div class="oprow7">
+             <button id="cone_volume">Volume of cone</button>
+             <button id="cone_TSA">TS Area of cone</button>
+            </div>
+            <div class="oprow7">
+             <button id="cone_CSA">CS Area of cone</button>
             </div>
             """
-            display8 = document.querySelector("#display8")
-            display9 = document.querySelector("#display9")
 
-            
-            active_display = display8
-            display8.focus()
+            @when("click", "#cone_volume")
+            def cone_volume(event):
+                create_inputs("cone_volume", ["radius...", "height..."])
 
-            
-            proxy_fn = create_proxy(set_active_display)
-            display8.addEventListener("click", proxy_fn)
-            display9.addEventListener("click", proxy_fn)
-            display8.addEventListener("focus", proxy_fn)
-            display9.addEventListener("focus", proxy_fn)
-          
-        @when("click", "#cylinder_TSA")
-        def make_multidisplay(event):
-            global mode,display8,display9, active_display
-            mode = "cylinder_TSA"
-            display.value = "" 
+            @when("click", "#cone_TSA")
+            def cone_TSA(event):
+                create_inputs("cone_TSA", ["radius...", "slant height..."])
 
-            multidisplay.innerHTML = """
-            <div class="dualdisplay">
-             <input type="text" placeholder="radius..." id="display8" readonly>
-             <input type="text" placeholder="height..." id="display9" readonly>
+            @when("click", "#cone_CSA")
+            def cone_CSA(event):
+                create_inputs("cone_CSA", ["radius...", "slant height..."])
+
+        @when("click", "#hemisphere")
+        def select_hemisphere(event):
+            ddd_mensuration.innerHTML = """
+            <p id="p1">Find↴____</p>
+            <div class="oprow7">
+             <button id="hemisphere_volume">Volume of hemisphere</button>
+             <button id="hemisphere_TSA">TS Area of hemispherer</button>
+            </div>
+            <div class="oprow7">
+             <button id="hemisphere_CSA">CS Area of hemisphere</button>
             </div>
             """
-            display8 = document.querySelector("#display8")
-            display9 = document.querySelector("#display9")
 
-            
-            active_display = display8
-            display8.focus()
+            @when("click", "#hemisphere_volume")
+            def hemisphere_volume(event):
+                create_inputs("hemisphere_volume", ["Enter radius of hemisphere.."])
 
-            
-            proxy_fn = create_proxy(set_active_display)
-            display8.addEventListener("click", proxy_fn)
-            display9.addEventListener("click", proxy_fn)
-            display8.addEventListener("focus", proxy_fn)
-            display9.addEventListener("focus", proxy_fn)
+            @when("click", "#hemisphere_TSA")
+            def hemisphere_TSA(event):
+                create_inputs("hemisphere_TSA", ["Enter radius of hemisphere.."])
 
-        @when("click", "#cylinder_CSA")
-        def make_multidisplay(event):
-            global mode,display8,display9, active_display
-            mode = "cylinder_CSA"
-            display.value = "" 
-
-            multidisplay.innerHTML = """
-            <div class="dualdisplay">
-             <input type="text" placeholder="radius..." id="display8" readonly>
-             <input type="text" placeholder="height..." id="display9" readonly>
-            </div>
-            """
-            display8 = document.querySelector("#display8")
-            display9 = document.querySelector("#display9")
-
-            
-            active_display = display8
-            display8.focus()
-
-            
-            proxy_fn = create_proxy(set_active_display)
-            display8.addEventListener("click", proxy_fn)
-            display9.addEventListener("click", proxy_fn)
-            display8.addEventListener("focus", proxy_fn)
-            display9.addEventListener("focus", proxy_fn)
-
-
-
-      @when("click","#sphere")
-      def select_cube(event):
-        ddd_mensuration.innerHTML="""
-        <p id="p1">Find↴____</p>
-        <div class="oprow7">
-         <button id="sphere_volume">Volume of sphere</button>
-         <button id="sphere_SA">surface Area of sphere</button>
-        </div>
-        """
-        @when("click", "#sphere_volume")
-        def make_multidisplay(event):
-            global mode, display10, active_display
-            mode = "sphere_volume"
-            display.value = "" 
-
-            multidisplay.innerHTML = """
-            <div class="dualdisplay">
-             <input type="text" placeholder="Enter radius of sphere.." id="display10" readonly>
-            </div>
-            """
-            display10 = document.querySelector("#display10")
-            
-
-            
-            active_display = display10
-            display10.focus()
-
-            
-            proxy_fn = create_proxy(set_active_display)
-            display10.addEventListener("click", proxy_fn)
-            display10.addEventListener("focus", proxy_fn)
-
-
-        @when("click", "#sphere_SA")
-        def make_multidisplay(event):
-            global mode, display10, active_display
-            mode = "sphere_SA"
-            display.value = "" 
-      
-            multidisplay.innerHTML = """
-            <div class="dualdisplay">
-             <input type="text" placeholder="Enter radius of sphere.." id="display10" readonly>
-            </div>
-            """
-            display10 = document.querySelector("#display10")
-            
-      
-            
-            active_display = display10
-            display10.focus()
-      
-            
-            proxy_fn = create_proxy(set_active_display)
-            display10.addEventListener("click", proxy_fn)
-            display10.addEventListener("focus", proxy_fn)
-
-
-      @when("click","#cone")
-      def select_cube(event):
-        ddd_mensuration.innerHTML="""
-        <p id="p1">Find↴____</p>
-        <div class="oprow7">
-         <button id="cone_volume">Volume of cone</button>
-         <button id="cone_TSA">TS Area of cone</button>
-        </div>
-        <div class="oprow7">
-         <button id="cone_CSA">CS Area of cone</button>
-        </div>
-        """
-
-        @when("click", "#cone_volume")
-        def make_multidisplay(event):
-            global mode,display8,display9, active_display
-            mode = "cone_volume"
-            display.value = "" 
-
-            multidisplay.innerHTML = """
-            <div class="dualdisplay">
-             <input type="text" placeholder="radius..." id="display8" readonly>
-             <input type="text" placeholder="height..." id="display9" readonly>
-            </div>
-            """
-            display8 = document.querySelector("#display8")
-            display9 = document.querySelector("#display9")
-
-            
-            active_display = display8
-            display8.focus()
-
-            
-            proxy_fn = create_proxy(set_active_display)
-            display8.addEventListener("click", proxy_fn)
-            display9.addEventListener("click", proxy_fn)
-            display8.addEventListener("focus", proxy_fn)
-            display9.addEventListener("focus", proxy_fn)
-          
-        @when("click", "#cone_TSA")
-        def make_multidisplay(event):
-            global mode,display8,display9, active_display
-            mode = "cone_TSA"
-            display.value = "" 
-
-            multidisplay.innerHTML = """
-            <div class="dualdisplay">
-             <input type="text" placeholder="radius..." id="display8" readonly>
-             <input type="text" placeholder="slant height..." id="display9" readonly>
-            </div>
-            """
-            display8 = document.querySelector("#display8")
-            display9 = document.querySelector("#display9")
-
-            
-            active_display = display8
-            display8.focus()
-
-            
-            proxy_fn = create_proxy(set_active_display)
-            display8.addEventListener("click", proxy_fn)
-            display9.addEventListener("click", proxy_fn)
-            display8.addEventListener("focus", proxy_fn)
-            display9.addEventListener("focus", proxy_fn)
-
-        @when("click", "#cone_CSA")
-        def make_multidisplay(event):
-            global mode,display8,display9, active_display
-            mode = "cone_CSA"
-            display.value = "" 
-
-            multidisplay.innerHTML = """
-            <div class="dualdisplay">
-             <input type="text" placeholder="radius..." id="display8" readonly>
-             <input type="text" placeholder="slant height..." id="display9" readonly>
-            </div>
-            """
-            display8 = document.querySelector("#display8")
-            display9 = document.querySelector("#display9")
-
-            
-            active_display = display8
-            display8.focus()
-
-            
-            proxy_fn = create_proxy(set_active_display)
-            display8.addEventListener("click", proxy_fn)
-            display9.addEventListener("click", proxy_fn)
-            display8.addEventListener("focus", proxy_fn)
-            display9.addEventListener("focus", proxy_fn)
-
-
-
-        
-      @when("click","#hemisphere")
-      def select_cube(event):
-        ddd_mensuration.innerHTML="""
-        <p id="p1">Find↴____</p>
-        <div class="oprow7">
-         <button id="hemisphere_volume">Volume of hemisphere</button>
-         <button id="hemisphere_TSA">TS Area of hemispherer</button>
-        </div>
-        <div class="oprow7">
-         <button id="hemisphere_CSA">CS Area of hemisphere</button>
-        </div>
-        """
-
-        @when("click", "#hemisphere_volume")
-        def make_multidisplay(event):
-            global mode, display10, active_display
-            mode = "hemisphere_volume"
-            display.value = "" 
-
-            multidisplay.innerHTML = """
-            <div class="dualdisplay">
-             <input type="text" placeholder="Enter radius of hemisphere.." id="display10" readonly>
-            </div>
-            """
-            display10 = document.querySelector("#display10")
-            
-
-            
-            active_display = display10
-            display10.focus()
-
-            
-            proxy_fn = create_proxy(set_active_display)
-            display10.addEventListener("click", proxy_fn)
-            display10.addEventListener("focus", proxy_fn)
-
-
-        @when("click", "#hemisphere_TSA")
-        def make_multidisplay(event):
-            global mode, display10, active_display
-            mode = "hemisphere_TSA"
-            display.value = "" 
-      
-            multidisplay.innerHTML = """
-            <div class="dualdisplay">
-             <input type="text" placeholder="Enter radius of hemisphere.." id="display10" readonly>
-            </div>
-            """
-            display10 = document.querySelector("#display10")
-            
-      
-            
-            active_display = display10
-            display10.focus()
-      
-            
-            proxy_fn = create_proxy(set_active_display)
-            display10.addEventListener("click", proxy_fn)
-            display10.addEventListener("focus", proxy_fn)
-
-        @when("click", "#hemisphere_CSA")
-        def make_multidisplay(event):
-            global mode, display10, active_display
-            mode = "hemisphere_CSA"
-            display.value = "" 
-      
-            multidisplay.innerHTML = """
-            <div class="dualdisplay">
-             <input type="text" placeholder="Enter radius of hemisphere.." id="display10" readonly>
-            </div>
-            """
-            display10 = document.querySelector("#display10")
-            
-      
-            
-            active_display = display10
-            display10.focus()
-      
-            
-            proxy_fn = create_proxy(set_active_display)
-            display10.addEventListener("click", proxy_fn)
-            display10.addEventListener("focus", proxy_fn)
-
-
+            @when("click", "#hemisphere_CSA")
+            def hemisphere_CSA(event):
+                create_inputs("hemisphere_CSA", ["Enter radius of hemisphere.."])
 
 
 @when("click", "#result")
 def result(event):
     global mode
+    inputs = document.querySelectorAll(".dualdisplay input")
 
-    
     if mode == "a_rectangle":
         try:
-            length = float(display2.value)
-            breadth = float(display3.value)
+            length = float(inputs[0].value)
+            breadth = float(inputs[1].value)
             area = length * breadth
             display.value = int(area) if area.is_integer() else round(area, 4)
-        except (ValueError, AttributeError):
+        except (ValueError, AttributeError, IndexError):
             display.value = "Enter valid length & breadth"
-          
+
     elif mode == "a_triangle":
         try:
-            base = float(display4.value)
-            height = float(display5.value)
-            area = 1/2*(base * height)
+            base = float(inputs[0].value)
+            height = float(inputs[1].value)
+            area = 1/2 * (base * height)
             display.value = int(area) if area.is_integer() else round(area, 4)
-        except (ValueError, AttributeError):
+        except (ValueError, AttributeError, IndexError):
             display.value = "Enter valid base & height"
-          
+
     elif mode == "a_square":
         try:
-            side = float(display6.value)
+            side = float(inputs[0].value)
             area = (side**2)
             display.value = int(area) if area.is_integer() else round(area, 4)
-        except (ValueError, AttributeError):
+        except (ValueError, AttributeError, IndexError):
             display.value = "Enter valid side of Square"
 
     elif mode == "a_circle":
         try:
-            radius = float(display7.value)
-            area = (22/7)*(radius**2)
+            radius = float(inputs[0].value)
+            area = (22/7) * (radius**2)
             display.value = int(area) if area.is_integer() else round(area, 4)
-        except (ValueError, AttributeError):
+        except (ValueError, AttributeError, IndexError):
             display.value = "Enter valid radius of circle"
 
     elif mode == "p_rectangle":
         try:
-            length = float(display8.value)
-            breadth = float(display9.value)
-            perimeter = 2*(length + breadth)
+            length = float(inputs[0].value)
+            breadth = float(inputs[1].value)
+            perimeter = 2 * (length + breadth)
             display.value = int(perimeter) if perimeter.is_integer() else round(perimeter, 4)
-        except (ValueError, AttributeError):
+        except (ValueError, AttributeError, IndexError):
             display.value = "Enter valid length & breadth"
 
     elif mode == "p_square":
         try:
-            side = float(display10.value)
-            perimeter = (side*4)
+            side = float(inputs[0].value)
+            perimeter = (side * 4)
             display.value = int(perimeter) if perimeter.is_integer() else round(perimeter, 4)
-        except (ValueError, AttributeError):
+        except (ValueError, AttributeError, IndexError):
             display.value = "Enter valid side of Square"
 
     elif mode == "p_triangle":
         try:
-            side_a = float(display12.value)
-            side_b = float(display13.value)
-            side_c = float(display14.value)
+            side_a = float(inputs[0].value)
+            side_b = float(inputs[1].value)
+            side_c = float(inputs[2].value)
             perimeter = side_a + side_b + side_c
             display.value = int(perimeter) if perimeter.is_integer() else round(perimeter, 4)
-        except (ValueError, AttributeError):
+        except (ValueError, AttributeError, IndexError):
             display.value = "Enter valid side's(a,b,c)."
 
     elif mode == "c_circle":
         try:
-            radius = float(display15.value)
-            circumference = 2*(22/7)*(radius)
+            radius = float(inputs[0].value)
+            circumference = 2 * (22/7) * (radius)
             display.value = int(circumference) if circumference.is_integer() else round(circumference, 4)
-        except (ValueError, AttributeError):
+        except (ValueError, AttributeError, IndexError):
             display.value = "Enter valid radius of circle"
-          
+
     elif mode == "v_cube":
         try:
-            side = float(display10.value)
+            side = float(inputs[0].value)
             volume = (side**3)
             display.value = int(volume) if volume.is_integer() else round(volume, 4)
-        except (ValueError, AttributeError):
+        except (ValueError, AttributeError, IndexError):
             display.value = "Enter valid side of cube"
-          
+
     elif mode == "cube_TSA":
         try:
-            side = float(display10.value)
-            TSA = (6*(side**2))
+            side = float(inputs[0].value)
+            TSA = (6 * (side**2))
             display.value = int(TSA) if TSA.is_integer() else round(TSA, 4)
-        except (ValueError, AttributeError):
+        except (ValueError, AttributeError, IndexError):
             display.value = "Enter valid side of cube"
 
     elif mode == "cuboid_volume":
         try:
-            length = float(display12.value)
-            breadth = float(display13.value)
-            height = float(display14.value)
+            length = float(inputs[0].value)
+            breadth = float(inputs[1].value)
+            height = float(inputs[2].value)
             volume = length * breadth * height
             display.value = int(volume) if volume.is_integer() else round(volume, 4)
-        except (ValueError, AttributeError):
+        except (ValueError, AttributeError, IndexError):
             display.value = "Enter valid length, breadth & heigth"
 
     elif mode == "cuboid_TSA":
         try:
-            lb = float(display12.value)
-            bh = float(display13.value)
-            hl = float(display14.value)
-            TSA = 2*(lb + bh + hl)
+            lb = float(inputs[0].value)
+            bh = float(inputs[1].value)
+            hl = float(inputs[2].value)
+            TSA = 2 * (lb + bh + hl)
             display.value = int(TSA) if TSA.is_integer() else round(TSA, 4)
-        except (ValueError, AttributeError):
+        except (ValueError, AttributeError, IndexError):
             display.value = "Enter valid l*b, b*h & h*l"
 
     elif mode == "cylinder_volume":
         try:
-            radius = float(display8.value)
-            height = float(display9.value)
-            volume = 22/7*(radius**2 * height)
+            radius = float(inputs[0].value)
+            height = float(inputs[1].value)
+            volume = 22/7 * (radius**2 * height)
             display.value = int(volume) if volume.is_integer() else round(volume, 4)
-        except (ValueError, AttributeError):
+        except (ValueError, AttributeError, IndexError):
             display.value = "Enter valid radius & heigth"
-          
+
     elif mode == "cylinder_CSA":
         try:
-            radius = float(display8.value)
-            height = float(display9.value)
-            TSA = (2*(22/7)*radius * height)
+            radius = float(inputs[0].value)
+            height = float(inputs[1].value)
+            TSA = (2 * (22/7) * radius * height)
             display.value = int(TSA) if TSA.is_integer() else round(TSA, 4)
-        except (ValueError, AttributeError):
+        except (ValueError, AttributeError, IndexError):
             display.value = "Enter valid radius & heigth"
 
     elif mode == "cylinder_TSA":
         try:
-            radius = float(display8.value)
-            height = float(display9.value)
-            CSA = (2*(22/7)*radius * (radius + height))
+            radius = float(inputs[0].value)
+            height = float(inputs[1].value)
+            CSA = (2 * (22/7) * radius * (radius + height))
             display.value = int(CSA) if CSA.is_integer() else round(CSA, 4)
-        except (ValueError, AttributeError):
+        except (ValueError, AttributeError, IndexError):
             display.value = "Enter valid radius & heigth"
 
     elif mode == "sphere_volume":
         try:
-            radius = float(display10.value)
-            volume = 4/3*((22/7)*(radius**3))
+            radius = float(inputs[0].value)
+            volume = 4/3 * ((22/7) * (radius**3))
             display.value = int(volume) if volume.is_integer() else round(volume, 4)
-        except (ValueError, AttributeError):
+        except (ValueError, AttributeError, IndexError):
             display.value = "Enter valid radius"
-          
+
     elif mode == "sphere_SA":
         try:
-            radius = float(display10.value)
-            SA = 4*(22/7)*(radius**2)
+            radius = float(inputs[0].value)
+            SA = 4 * (22/7) * (radius**2)
             display.value = int(SA) if SA.is_integer() else round(SA, 4)
-        except (ValueError, AttributeError):
+        except (ValueError, AttributeError, IndexError):
             display.value = "Enter valid radius"
 
     elif mode == "cone_volume":
         try:
-            radius = float(display8.value)
-            height = float(display9.value)
-            volume = (1/3)*(22/7)*(radius**2 * height)
+            radius = float(inputs[0].value)
+            height = float(inputs[1].value)
+            volume = (1/3) * (22/7) * (radius**2 * height)
             display.value = int(volume) if volume.is_integer() else round(volume, 4)
-        except (ValueError, AttributeError):
+        except (ValueError, AttributeError, IndexError):
             display.value = "Enter valid radius & heigth"
-          
+
     elif mode == "cone_CSA":
         try:
-            radius = float(display8.value)
-            slant_height = float(display9.value)
-            CSA = 22/7*radius*slant_height
+            radius = float(inputs[0].value)
+            slant_height = float(inputs[1].value)
+            CSA = 22/7 * radius * slant_height
             display.value = int(CSA) if CSA.is_integer() else round(CSA, 4)
-        except (ValueError, AttributeError):
+        except (ValueError, AttributeError, IndexError):
             display.value = "Enter valid radius & heigth"
 
     elif mode == "cone_TSA":
         try:
-            radius = float(display8.value)
-            slant_height = float(display9.value)
-            TSA = ((22/7)*radius * (radius + slant_height))
+            radius = float(inputs[0].value)
+            slant_height = float(inputs[1].value)
+            TSA = ((22/7) * radius * (radius + slant_height))
             display.value = int(TSA) if TSA.is_integer() else round(TSA, 4)
-        except (ValueError, AttributeError):
+        except (ValueError, AttributeError, IndexError):
             display.value = "Enter valid radius & heigth"
 
     elif mode == "hemisphere_volume":
         try:
-            radius = float(display10.value)
-            volume = 2/3*22/7*radius**3
+            radius = float(inputs[0].value)
+            volume = 2/3 * 22/7 * radius**3
             display.value = int(volume) if volume.is_integer() else round(volume, 4)
-        except (ValueError, AttributeError):
+        except (ValueError, AttributeError, IndexError):
             display.value = "Enter valid side of cube"
-          
+
     elif mode == "hemisphere_TSA":
         try:
-            radius = float(display10.value)
-            TSA = 3*22/7*radius**2
+            radius = float(inputs[0].value)
+            TSA = 3 * 22/7 * radius**2
             display.value = int(TSA) if TSA.is_integer() else round(TSA, 4)
-        except (ValueError, AttributeError):
+        except (ValueError, AttributeError, IndexError):
             display.value = "Enter valid side of cube"
 
     elif mode == "hemisphere_CSA":
         try:
-            radius = float(display10.value)
-            CSA = 2*22/7*radius**2
+            radius = float(inputs[0].value)
+            CSA = 2 * 22/7 * radius**2
             display.value = int(CSA) if CSA.is_integer() else round(CSA, 4)
-        except (ValueError, AttributeError):
+        except (ValueError, AttributeError, IndexError):
             display.value = "Enter valid side of cube"
-
-
 
     elif mode == "xor":
         try:
