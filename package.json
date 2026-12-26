@@ -1,0 +1,11 @@
+{
+  "name": "smart-calculator",
+  "version": "1.0.0",
+  "scripts": {
+    "build": "echo 'No build needed for static'"
+  },
+  "dependencies": {
+    "@capacitor/core": "^5.5.1",
+    "@capacitor/android": "^5.5.1"
+  }
+}
