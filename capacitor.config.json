@@ -1,0 +1,10 @@
+{
+  "appId": "com.smartcalculator.app",
+  "appName": "Smart Calculator",
+  "webDir": "dist",
+  "server": {
+    "url": "https://smartcalculator.ddns.net",
+    "cleartext": true
+  },
+  "bundledWebRuntime": false
+}
